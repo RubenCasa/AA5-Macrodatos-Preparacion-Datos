@@ -10,7 +10,6 @@ Preparación de datos de una red de sensores con PySpark en modo local.
 - `datos_originales/`: archivos de entrada sin modificar.
 - `resultados/`: dataset preparado, registros en revisión, indicadores de calidad, reglas y conciliación.
 - `evidencias/`: capturas de la ejecución en la terminal de VS Code.
-- `Casa_Ruben_Informe_AA5.docx`: informe técnico.
 
 ## Ejecución
 ```
