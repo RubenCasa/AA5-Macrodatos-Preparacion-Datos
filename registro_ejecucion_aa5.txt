@@ -1,0 +1,502 @@
+
+==============================================================================
+1. CONFIGURACIÓN
+==============================================================================
+Versión de Spark : 4.3.0
+Aplicación       : AA5_Preparacion_Datos_Sensores
+Master           : local[*]
+Intérprete Python: C:\Users\RubenC\AppData\Local\Programs\Python\Python313\python.exe
+
+==============================================================================
+2. CARGA DE DATOS
+==============================================================================
+
+Esquema de mediciones:
+root
+ |-- id_registro: integer (nullable = true)
+ |-- id_sensor: string (nullable = true)
+ |-- codigo_ubicacion: string (nullable = true)
+ |-- fecha_medicion: string (nullable = true)
+ |-- temperatura: double (nullable = true)
+ |-- humedad: integer (nullable = true)
+ |-- unidad_temperatura: string (nullable = true)
+ |-- estado_sensor: string (nullable = true)
+ |-- _registro_corrupto: string (nullable = true)
+
+Esquema de ubicaciones:
+root
+ |-- codigo_ubicacion: string (nullable = true)
+ |-- nombre_ubicacion: string (nullable = true)
+ |-- tipo_espacio: string (nullable = true)
+ |-- ciudad: string (nullable = true)
+ |-- temperatura_min_c: integer (nullable = true)
+ |-- temperatura_max_c: integer (nullable = true)
+
+Muestra de mediciones (10 filas):
++-----------+-----------+----------------+-------------------+-----------+-------+------------------+-------------+
+|id_registro|id_sensor  |codigo_ubicacion|fecha_medicion     |temperatura|humedad|unidad_temperatura|estado_sensor|
++-----------+-----------+----------------+-------------------+-----------+-------+------------------+-------------+
+|1          |sensor_01  |LAB01           |2026-08-01 08:00:00|22.5       |54     |C                 |activo       |
+|2          | SENSOR_01 |LAB01           |2026/08/01 09:00:00|23.0       |55     |C                 |Activo       |
+|3          |Sensor_02  |BOD01           |01-08-2026 08:00:00|27.4       |62     |C                 |ACTIVO       |
+|4          |sensor_02  |BOD01           |2026-08-01 09:00:00|28.1       |63     |C                 |activo       |
+|5          |sensor_03  |PLA01           |2026-08-01 08:00:00|39.2       |48     |C                 |activo       |
+|6          |sensor_03  |PLA01           |2026-08-01 09:00:00|40.8       |47     |C                 |activo       |
+|7          |sensor_04  |AUL01           |2026-08-01 08:00:00|21.9       |57     |C                 |activo       |
+|8          |sensor_04  |AUL01           |2026-08-01 09:00:00|NULL       |58     |C                 |activo       |
+|9          |sensor_05  |EXT01           |2026-08-01 08:00:00|77.0       |50     |F                 |activo       |
+|10         |sensor_05  |EXT01           |2026-08-01 09:00:00|79.7       |51     |F                 |activo       |
++-----------+-----------+----------------+-------------------+-----------+-------+------------------+-------------+
+only showing top 10 rows
+Catálogo de ubicaciones:
++----------------+-----------------------+------------+--------+-----------------+-----------------+
+|codigo_ubicacion|nombre_ubicacion       |tipo_espacio|ciudad  |temperatura_min_c|temperatura_max_c|
++----------------+-----------------------+------------+--------+-----------------+-----------------+
+|LAB01           |Laboratorio de análisis|interior    |Riobamba|18               |30               |
+|BOD01           |Bodega principal       |interior    |Riobamba|15               |32               |
+|PLA01           |Planta de producción   |industrial  |Riobamba|18               |45               |
+|AUL01           |Aula tecnológica       |interior    |Riobamba|18               |28               |
+|EXT01           |Estación exterior      |exterior    |Riobamba|5                |35               |
++----------------+-----------------------+------------+--------+-----------------+-----------------+
+
+Mediciones : 40 filas x 8 columnas de datos
+Ubicaciones: 5 filas x 6 columnas
+Comprobación de carga: OK (40 mediciones, 5 ubicaciones)
+
+==============================================================================
+3. PERFILADO Y DIAGNÓSTICO INICIAL
+==============================================================================
+
+3.1 Valores ausentes por columna (nulos o texto vacío)
++-----------+---------+----------------+--------------+-----------+-------+------------------+-------------+
+|id_registro|id_sensor|codigo_ubicacion|fecha_medicion|temperatura|humedad|unidad_temperatura|estado_sensor|
++-----------+---------+----------------+--------------+-----------+-------+------------------+-------------+
+|0          |1        |0               |0             |2          |1      |0                 |0            |
++-----------+---------+----------------+--------------+-----------+-------+------------------+-------------+
+
+Registros con valor incompatible con el tipo (modo PERMISSIVE):
++-----------+--------------------------------------------------------+
+|id_registro|_registro_corrupto                                      |
++-----------+--------------------------------------------------------+
+|22         |22,sensor_05,EXT01,2026-08-01 11:00:00,error,48,C,activo|
++-----------+--------------------------------------------------------+
+
+Registros con algún valor ausente:
++-----------+---------+----------------+-------------------+-----------+-------+------------------+-------------+
+|id_registro|id_sensor|codigo_ubicacion|fecha_medicion     |temperatura|humedad|unidad_temperatura|estado_sensor|
++-----------+---------+----------------+-------------------+-----------+-------+------------------+-------------+
+|8          |sensor_04|AUL01           |2026-08-01 09:00:00|NULL       |58     |C                 |activo       |
+|12         |NULL     |LAB01           |2026-08-01 10:00:00|24.1       |56     |C                 |activo       |
+|18         |sensor_01|LAB01           |2026-08-01 12:00:00|25.1       |NULL   |C                 |activo       |
+|22         |sensor_05|EXT01           |2026-08-01 11:00:00|NULL       |48     |C                 |activo       |
++-----------+---------+----------------+-------------------+-----------+-------+------------------+-------------+
+
+3.2 Duplicados exactos
+Registros originales        : 40
+Después de dropDuplicates() : 38
+Duplicados exactos          : 2
+Registros que aparecen más de una vez:
++-----------+---------+----------------+-------------------+-----------+-------+------------------+-------------+-----+
+|id_registro|id_sensor|codigo_ubicacion|fecha_medicion     |temperatura|humedad|unidad_temperatura|estado_sensor|count|
++-----------+---------+----------------+-------------------+-----------+-------+------------------+-------------+-----+
+|21         |sensor_04|AUL01           |2026-08-01 11:00:00|22.4       |59     |C                 |inactivo     |2    |
+|10         |sensor_05|EXT01           |2026-08-01 09:00:00|79.7       |51     |F                 |activo       |2    |
++-----------+---------+----------------+-------------------+-----------+-------+------------------+-------------+-----+
+
+3.3 Identificadores repetidos (id_registro)
++-----------+-----+
+|id_registro|count|
++-----------+-----+
+|         10|    2|
+|         21|    2|
++-----------+-----+
+
+Identificadores repetidos que NO son duplicados exactos:
+0
+Identificadores faltantes en la secuencia 1..40:
+[11, 23]
+3.4 Frecuencia de categorías (valores tal como llegan)
+
+-- id_sensor --
++-----------+-----+
+|id_sensor  |count|
++-----------+-----+
+|sensor_04  |8    |
+|sensor_05  |8    |
+|sensor_03  |7    |
+|sensor_01  |6    |
+|sensor_02  |6    |
+|NULL       |1    |
+| SENSOR_01 |1    |
+|SENSOR_02  |1    |
+|Sensor_01  |1    |
+|Sensor_02  |1    |
++-----------+-----+
+
+
+-- codigo_ubicacion --
++----------------+-----+
+|codigo_ubicacion|count|
++----------------+-----+
+|AUL01           |8    |
+|EXT01           |8    |
+|LAB01           |8    |
+|BOD01           |7    |
+|PLA01           |6    |
+| BOD01          |1    |
+|XXX99           |1    |
+|lab01           |1    |
++----------------+-----+
+
+
+-- unidad_temperatura --
++------------------+-----+
+|unidad_temperatura|count|
++------------------+-----+
+|C                 |33   |
+|F                 |7    |
++------------------+-----+
+
+
+-- estado_sensor --
++-------------+-----+
+|estado_sensor|count|
++-------------+-----+
+|activo       |35   |
+|inactivo     |2    |
+|ACTIVO       |1    |
+|Activo       |1    |
+|mantenimiento|1    |
++-------------+-----+
+
+Cantidad de valores distintos por atributo (crudos vs normalizados):
++---------------+--------------+------------+-----------+------------+-----------+------+
+|id_sensor_crudo|id_sensor_norm|codigo_crudo|codigo_norm|estado_crudo|estado_norm|unidad|
++---------------+--------------+------------+-----------+------------+-----------+------+
+|9              |5             |8           |6          |5           |3          |2     |
++---------------+--------------+------------+-----------+------------+-----------+------+
+
+3.5 Estadísticos de variables numéricas (valores originales)
++--------+--------+---------+-------+-------+--------+
+|temp_min|temp_max|temp_prom|hum_min|hum_max|hum_prom|
++--------+--------+---------+-------+-------+--------+
+|   -35.0|   120.0|    39.09|     42|    108|   55.05|
++--------+--------+---------+-------+-------+--------+
+
+Mediana aproximada: temperatura=28.8  humedad=55.0
+Temperatura por unidad (el Fahrenheit distorsiona el promedio global):
++------------------+---+-----+-----+-----+
+|unidad_temperatura|  n|  min|  max| prom|
++------------------+---+-----+-----+-----+
+|                 F|  7| 77.0| 82.4|79.96|
+|                 C| 31|-35.0|120.0|29.87|
++------------------+---+-----+-----+-----+
+
+3.6 Formatos distintos
+Formatos de fecha:
++-------------------+-----+
+|formato_fecha      |count|
++-------------------+-----+
+|yyyy/MM/dd HH:mm:ss|1    |
+|yyyy-MM-dd HH:mm:ss|38   |
+|dd-MM-yyyy HH:mm:ss|1    |
++-------------------+-----+
+
+Fechas que cumplen el patrón pero no son fechas válidas (ej. mes 13):
++-----------+-------------------+
+|id_registro|fecha_medicion     |
++-----------+-------------------+
+|24         |2026-13-01 15:00:00|
++-----------+-------------------+
+
+Códigos de ubicación con espacios o mayúsculas/minúsculas inconsistentes:
++-----------+---------+
+|id_registro|codigo   |
++-----------+---------+
+|13         |[lab01]  |
+|14         |[ BOD01 ]|
++-----------+---------+
+
+Identificadores de sensor con formato inconsistente:
++-----------+-------------+
+|id_registro|id_sensor    |
++-----------+-------------+
+|2          |[ SENSOR_01 ]|
+|3          |[Sensor_02]  |
+|24         |[Sensor_01]  |
+|25         |[SENSOR_02]  |
++-----------+-------------+
+
+Estados con formato inconsistente:
++-----------+-------------+
+|id_registro|estado_sensor|
++-----------+-------------+
+|2          |Activo       |
+|3          |ACTIVO       |
++-----------+-------------+
+
+3.7 Códigos de ubicación que no constan en el catálogo (tras normalizar)
++-----------+----------------+---------+
+|id_registro|codigo_ubicacion|id_sensor|
++-----------+----------------+---------+
+|20         |XXX99           |sensor_03|
++-----------+----------------+---------+
+
+3.8 Temperaturas y humedad fuera de rango
+Humedad fuera de 0-100 %:
++-----------+---------+-------+
+|id_registro|id_sensor|humedad|
++-----------+---------+-------+
+|19         |sensor_02|108    |
++-----------+---------+-------+
+
+Temperatura fuera de rango físico plausible (-20 a 60 °C, ya en °C):
++-----------+---------+----------------+-----------+------------------+-----------+
+|id_registro|id_sensor|codigo_ubicacion|temperatura|unidad_temperatura|temp_c_prov|
++-----------+---------+----------------+-----------+------------------+-----------+
+|15         |sensor_03|PLA01           |120.0      |C                 |120.0      |
+|16         |sensor_04|AUL01           |-35.0      |C                 |-35.0      |
++-----------+---------+----------------+-----------+------------------+-----------+
+
+Temperatura fuera del rango del catálogo de su ubicación (°C):
++-----------+-----------+-----------+-----------------+-----------------+
+|id_registro|codigo_norm|temp_c_prov|temperatura_min_c|temperatura_max_c|
++-----------+-----------+-----------+-----------------+-----------------+
+|15         |PLA01      |120.0      |18               |45               |
+|16         |AUL01      |-35.0      |18               |28               |
++-----------+-----------+-----------+-----------------+-----------------+
+
+Registros por estado de sensor distinto de 'activo' (tras normalizar):
++-----------+---------+-------------+
+|id_registro|id_sensor|estado_sensor|
++-----------+---------+-------------+
+|21         |sensor_04|inactivo     |
+|21         |sensor_04|inactivo     |
+|34         |sensor_01|mantenimiento|
++-----------+---------+-------------+
+
+
+==============================================================================
+4. DEFINICIÓN DE REGLAS DE PREPARACIÓN
+==============================================================================
+Problema                                                | Regla
+------------------------------------------------------------------------------------------------------------------------
+Duplicados exactos (ids 10 y 21)                        | Conservar una sola aparición de cada registro idéntico
+Ids repetidos no idénticos                              | Marcar para revisión (no se eliminan)
+Mayúsculas y espacios en id_sensor, código, estado y unidad | id_sensor y estado en minúsculas, código y unidad en mayúsculas, sin espacios laterales
+Fechas en formatos distintos                            | Convertir a timestamp probando tres formatos; si ninguno es válido, dejar nulo y marcar para revisión
+Temperatura en Fahrenheit                               | °C = (°F - 32) x 5/9, redondeado a 2 decimales; se conserva el valor original
+Temperatura ausente o no numérica                       | No imputar; dejar nulo y marcar para revisión
+Humedad ausente                                         | No imputar; marcar para revisión
+Humedad fuera de 0-100 %                                | Conservar el valor original y marcar para revisión
+Temperatura fuera del rango de su ubicación             | Conservar el valor y marcar para revisión
+id_sensor ausente                                       | No asignar un sensor; marcar para revisión
+Código de ubicación sin correspondencia (XXX99)         | Conservar el registro y marcar para revisión
+Sensor inactivo o en mantenimiento                      | Conservar y marcar para revisión
+
+==============================================================================
+5. LIMPIEZA Y TRANSFORMACIÓN
+==============================================================================
+
+Dataset preparado completo (todas las columnas relevantes):
++-----------+---------+----------------+-------------------+-------------+-------+-------------+--------------------+---------------+-----------------+------------------------------------------------------+
+|id_registro|id_sensor|codigo_ubicacion|fecha_medicion     |temperatura_c|humedad|estado_sensor|temperatura_original|unidad_original|requiere_revision|motivo_revision                                       |
++-----------+---------+----------------+-------------------+-------------+-------+-------------+--------------------+---------------+-----------------+------------------------------------------------------+
+|1          |sensor_01|LAB01           |2026-08-01 08:00:00|22.5         |54     |activo       |22.5                |C              |false            |                                                      |
+|2          |sensor_01|LAB01           |2026-08-01 09:00:00|23.0         |55     |activo       |23.0                |C              |false            |                                                      |
+|3          |sensor_02|BOD01           |2026-08-01 08:00:00|27.4         |62     |activo       |27.4                |C              |false            |                                                      |
+|4          |sensor_02|BOD01           |2026-08-01 09:00:00|28.1         |63     |activo       |28.1                |C              |false            |                                                      |
+|5          |sensor_03|PLA01           |2026-08-01 08:00:00|39.2         |48     |activo       |39.2                |C              |false            |                                                      |
+|6          |sensor_03|PLA01           |2026-08-01 09:00:00|40.8         |47     |activo       |40.8                |C              |false            |                                                      |
+|7          |sensor_04|AUL01           |2026-08-01 08:00:00|21.9         |57     |activo       |21.9                |C              |false            |                                                      |
+|8          |sensor_04|AUL01           |2026-08-01 09:00:00|NULL         |58     |activo       |NULL                |C              |true             |temperatura ausente                                   |
+|9          |sensor_05|EXT01           |2026-08-01 08:00:00|25.0         |50     |activo       |77.0                |F              |false            |                                                      |
+|10         |sensor_05|EXT01           |2026-08-01 09:00:00|26.5         |51     |activo       |79.7                |F              |false            |                                                      |
+|12         |NULL     |LAB01           |2026-08-01 10:00:00|24.1         |56     |activo       |24.1                |C              |true             |id_sensor ausente                                     |
+|13         |sensor_01|LAB01           |2026-08-01 11:00:00|24.5         |57     |activo       |24.5                |C              |false            |                                                      |
+|14         |sensor_02|BOD01           |2026-08-01 10:00:00|29.2         |64     |activo       |29.2                |C              |false            |                                                      |
+|15         |sensor_03|PLA01           |2026-08-01 10:00:00|120.0        |46     |activo       |120.0               |C              |true             |temperatura fuera del rango de la ubicación           |
+|16         |sensor_04|AUL01           |2026-08-01 10:00:00|-35.0        |52     |activo       |-35.0               |C              |true             |temperatura fuera del rango de la ubicación           |
+|17         |sensor_05|EXT01           |2026-08-01 10:00:00|27.5         |49     |activo       |81.5                |F              |false            |                                                      |
+|18         |sensor_01|LAB01           |2026-08-01 12:00:00|25.1         |NULL   |activo       |25.1                |C              |true             |humedad ausente                                       |
+|19         |sensor_02|BOD01           |2026-08-01 11:00:00|30.0         |108    |activo       |30.0                |C              |true             |humedad fuera de 0-100 %                              |
+|20         |sensor_03|XXX99           |2026-08-01 11:00:00|41.4         |45     |activo       |41.4                |C              |true             |código de ubicación sin correspondencia en el catálogo|
+|21         |sensor_04|AUL01           |2026-08-01 11:00:00|22.4         |59     |inactivo     |22.4                |C              |true             |sensor inactivo                                       |
+|22         |sensor_05|EXT01           |2026-08-01 11:00:00|NULL         |48     |activo       |NULL                |C              |true             |temperatura no numérica                               |
+|24         |sensor_01|LAB01           |NULL               |26.0         |58     |activo       |26.0                |C              |true             |fecha inválida                                        |
+|25         |sensor_02|BOD01           |2026-08-02 08:00:00|28.8         |61     |activo       |28.8                |C              |false            |                                                      |
+|26         |sensor_03|PLA01           |2026-08-02 08:00:00|42.2         |44     |activo       |42.2                |C              |false            |                                                      |
+|27         |sensor_04|AUL01           |2026-08-02 08:00:00|23.1         |60     |activo       |23.1                |C              |false            |                                                      |
+|28         |sensor_05|EXT01           |2026-08-02 08:00:00|27.0         |47     |activo       |80.6                |F              |false            |                                                      |
+|29         |sensor_01|LAB01           |2026-08-02 09:00:00|24.8         |56     |activo       |24.8                |C              |false            |                                                      |
+|30         |sensor_02|BOD01           |2026-08-02 09:00:00|29.4         |60     |activo       |29.4                |C              |false            |                                                      |
+|31         |sensor_03|PLA01           |2026-08-02 09:00:00|43.0         |43     |activo       |43.0                |C              |false            |                                                      |
+|32         |sensor_04|AUL01           |2026-08-02 09:00:00|22.8         |58     |activo       |22.8                |C              |false            |                                                      |
+|33         |sensor_05|EXT01           |2026-08-02 09:00:00|28.0         |46     |activo       |82.4                |F              |false            |                                                      |
+|34         |sensor_01|LAB01           |2026-08-02 10:00:00|25.3         |55     |mantenimiento|25.3                |C              |true             |sensor mantenimiento                                  |
+|35         |sensor_02|BOD01           |2026-08-02 10:00:00|29.9         |59     |activo       |29.9                |C              |false            |                                                      |
+|36         |sensor_03|PLA01           |2026-08-02 10:00:00|44.5         |42     |activo       |44.5                |C              |false            |                                                      |
+|37         |sensor_04|AUL01           |2026-08-02 10:00:00|23.7         |57     |activo       |23.7                |C              |false            |                                                      |
+|38         |sensor_05|EXT01           |2026-08-02 10:00:00|26.0         |50     |activo       |78.8                |F              |false            |                                                      |
+|39         |sensor_01|LAB01           |2026-08-02 11:00:00|25.0         |54     |activo       |25.0                |C              |false            |                                                      |
+|40         |sensor_02|BOD01           |2026-08-02 11:00:00|30.4         |58     |activo       |30.4                |C              |false            |                                                      |
++-----------+---------+----------------+-------------------+-------------+-------+-------------+--------------------+---------------+-----------------+------------------------------------------------------+
+
+Conversión de Fahrenheit a Celsius (comprobación):
++-----------+--------------------+-------------+
+|id_registro|temperatura_original|temperatura_c|
++-----------+--------------------+-------------+
+|          9|                77.0|         25.0|
+|         10|                79.7|         26.5|
+|         17|                81.5|         27.5|
+|         28|                80.6|         27.0|
+|         33|                82.4|         28.0|
+|         38|                78.8|         26.0|
++-----------+--------------------+-------------+
+
+Registros que requieren revisión y su motivo:
++-----------+---------+----------------+-------------+-------+------------------------------------------------------+
+|id_registro|id_sensor|codigo_ubicacion|temperatura_c|humedad|motivo_revision                                       |
++-----------+---------+----------------+-------------+-------+------------------------------------------------------+
+|8          |sensor_04|AUL01           |NULL         |58     |temperatura ausente                                   |
+|12         |NULL     |LAB01           |24.1         |56     |id_sensor ausente                                     |
+|15         |sensor_03|PLA01           |120.0        |46     |temperatura fuera del rango de la ubicación           |
+|16         |sensor_04|AUL01           |-35.0        |52     |temperatura fuera del rango de la ubicación           |
+|18         |sensor_01|LAB01           |25.1         |NULL   |humedad ausente                                       |
+|19         |sensor_02|BOD01           |30.0         |108    |humedad fuera de 0-100 %                              |
+|20         |sensor_03|XXX99           |41.4         |45     |código de ubicación sin correspondencia en el catálogo|
+|21         |sensor_04|AUL01           |22.4         |59     |sensor inactivo                                       |
+|22         |sensor_05|EXT01           |NULL         |48     |temperatura no numérica                               |
+|24         |sensor_01|LAB01           |26.0         |58     |fecha inválida                                        |
+|34         |sensor_01|LAB01           |25.3         |55     |sensor mantenimiento                                  |
++-----------+---------+----------------+-------------+-------+------------------------------------------------------+
+
+Resumen de los principales problemas encontrados (un registro puede tener varios):
++------------------------------------------------------+-----+
+|motivo                                                |count|
++------------------------------------------------------+-----+
+|temperatura fuera del rango de la ubicación           |2    |
+|código de ubicación sin correspondencia en el catálogo|1    |
+|fecha inválida                                        |1    |
+|humedad ausente                                       |1    |
+|humedad fuera de 0-100 %                              |1    |
+|id_sensor ausente                                     |1    |
+|sensor inactivo                                       |1    |
+|sensor mantenimiento                                  |1    |
+|temperatura ausente                                   |1    |
+|temperatura no numérica                               |1    |
++------------------------------------------------------+-----+
+
+
+==============================================================================
+RESUMEN DE LA PREPARACIÓN
+==============================================================================
+Registros recibidos                          : 40
+Duplicados exactos identificados             : 2
+Registros tras eliminar duplicados exactos   : 38
+Registros que cumplen las reglas (utilizables): 27
+Registros que requieren revisión             : 11
+Conciliación: 40 recibidos - 2 duplicados = 38 conservados = 27 utilizables + 11 en revisión
+
+==============================================================================
+6. INTEGRACIÓN Y ENRIQUECIMIENTO
+==============================================================================
+Catálogo: 5 filas, 5 códigos distintos -> clave única (no duplica filas al unir)
+Códigos distintos en las mediciones (ya estandarizados): ['AUL01', 'BOD01', 'EXT01', 'LAB01', 'PLA01', 'XXX99']
+Códigos del catálogo: ['AUL01', 'BOD01', 'EXT01', 'LAB01', 'PLA01']
+
+Comprobación: registros antes de unir = 38, después = 38, ids distintos = 38 -> sin duplicaciones ni pérdidas
+
+Registros sin correspondencia en el catálogo:
++-----------+---------+----------------+------------------------------------------------------+
+|id_registro|id_sensor|codigo_ubicacion|motivo_revision                                       |
++-----------+---------+----------------+------------------------------------------------------+
+|20         |sensor_03|XXX99           |código de ubicación sin correspondencia en el catálogo|
++-----------+---------+----------------+------------------------------------------------------+
+
+Registros integrados por ubicación:
++----------------+-----------------------+------------+-----+
+|codigo_ubicacion|nombre_ubicacion       |tipo_espacio|count|
++----------------+-----------------------+------------+-----+
+|AUL01           |Aula tecnológica       |interior    |7    |
+|BOD01           |Bodega principal       |interior    |8    |
+|EXT01           |Estación exterior      |exterior    |7    |
+|LAB01           |Laboratorio de análisis|interior    |9    |
+|PLA01           |Planta de producción   |industrial  |6    |
+|XXX99           |NULL                   |NULL        |1    |
++----------------+-----------------------+------------+-----+
+
+
+==============================================================================
+CONCILIACIÓN DE LA INTEGRACIÓN
+==============================================================================
++------------------------------------+--------------+----------------+----------+-----------------------------------------------------------------------------------------------+
+|control                             |cantidad_antes|cantidad_despues|diferencia|interpretacion                                                                                 |
++------------------------------------+--------------+----------------+----------+-----------------------------------------------------------------------------------------------+
+|Registros del dataset preparado     |38            |38              |0         |Sin pérdidas ni duplicaciones: el left join conserva todas las mediciones                      |
+|Registros integrados (con ubicación)|38            |37              |-1        |Un registro (XXX99) no encontró ubicación; el resto quedó enriquecido con nombre y tipo        |
+|Registros sin correspondencia       |3             |1               |-2        |Con la clave cruda fallaban 3 (lab01, ' BOD01 ' y XXX99); estandarizar corrigió 2 y queda XXX99|
++------------------------------------+--------------+----------------+----------+-----------------------------------------------------------------------------------------------+
+
+Muestra del dataset integrado (primeros 12 registros):
++-----------+---------+----------------+-----------------------+------------+-------------------+-------------+-------+-----------------+
+|id_registro|id_sensor|codigo_ubicacion|nombre_ubicacion       |tipo_espacio|fecha_medicion     |temperatura_c|humedad|requiere_revision|
++-----------+---------+----------------+-----------------------+------------+-------------------+-------------+-------+-----------------+
+|1          |sensor_01|LAB01           |Laboratorio de análisis|interior    |2026-08-01 08:00:00|22.5         |54     |false            |
+|2          |sensor_01|LAB01           |Laboratorio de análisis|interior    |2026-08-01 09:00:00|23.0         |55     |false            |
+|3          |sensor_02|BOD01           |Bodega principal       |interior    |2026-08-01 08:00:00|27.4         |62     |false            |
+|4          |sensor_02|BOD01           |Bodega principal       |interior    |2026-08-01 09:00:00|28.1         |63     |false            |
+|5          |sensor_03|PLA01           |Planta de producción   |industrial  |2026-08-01 08:00:00|39.2         |48     |false            |
+|6          |sensor_03|PLA01           |Planta de producción   |industrial  |2026-08-01 09:00:00|40.8         |47     |false            |
+|7          |sensor_04|AUL01           |Aula tecnológica       |interior    |2026-08-01 08:00:00|21.9         |57     |false            |
+|8          |sensor_04|AUL01           |Aula tecnológica       |interior    |2026-08-01 09:00:00|NULL         |58     |true             |
+|9          |sensor_05|EXT01           |Estación exterior      |exterior    |2026-08-01 08:00:00|25.0         |50     |false            |
+|10         |sensor_05|EXT01           |Estación exterior      |exterior    |2026-08-01 09:00:00|26.5         |51     |false            |
+|12         |NULL     |LAB01           |Laboratorio de análisis|interior    |2026-08-01 10:00:00|24.1         |56     |true             |
+|13         |sensor_01|LAB01           |Laboratorio de análisis|interior    |2026-08-01 11:00:00|24.5         |57     |false            |
++-----------+---------+----------------+-----------------------+------------+-------------------+-------------+-------+-----------------+
+only showing top 12 rows
+
+==============================================================================
+7. EVALUACIÓN COMPARATIVA DE LA CALIDAD
+==============================================================================
+Indicador (%) = registros que cumplen la regla / registros evaluados x 100
+
++------------+---------------+-----------------+---------------------+-------------+---------------+-------------------+------------+
+|dimension   |cumplen_inicial|evaluados_inicial|resultado_inicial_pct|cumplen_final|evaluados_final|resultado_final_pct|variacion_pp|
++------------+---------------+-----------------+---------------------+-------------+---------------+-------------------+------------+
+|Completitud |36             |40               |90.0                 |34           |38             |89.47              |-0.53       |
+|Validez     |21             |40               |52.5                 |30           |38             |78.95              |26.45       |
+|Unicidad    |36             |40               |90.0                 |38           |38             |100.0              |10.0        |
+|Consistencia|27             |40               |67.5                 |38           |38             |100.0              |32.5        |
++------------+---------------+-----------------+---------------------+-------------+---------------+-------------------+------------+
+
+Registros utilizables sin ninguna observación: 27 de 38 (71.05 %)
+Registros que deben revisarse o excluirse temporalmente: 11
+
+==============================================================================
+8. ALMACENAMIENTO DE RESULTADOS
+==============================================================================
+Aviso: Spark no pudo escribir con Hadoop en este equipo (en Windows falta winutils/HADOOP_HOME); se usa la escritura alternativa con el módulo csv de Python.
+Verificación de lo guardado: OK (se releyó el CSV y coincide con el dataset integrado)
+
+==============================================================================
+EJECUCIÓN TERMINADA CORRECTAMENTE
+==============================================================================
+Archivos generados en: C:\Users\RubenC\Documents\Actividad_Autonoma_5_Macrodatos\resultados
+  - datos_preparados_aa5.csv (CSV) : 38 registros
+  - registros_revision_aa5.csv               : 11 registros
+  - indicadores_calidad_aa5.csv              : 4 dimensiones
+  - reglas_preparacion_aa5.csv               : 12 reglas
+  - conciliacion_integracion_aa5.csv         : 3 controles
+
+Cantidades finales:
+  Recibidos=40 | Duplicados exactos=2 | Conservados=38
+  Utilizables=27 | Requieren revisión=11
+  Integrados con ubicación=37 | Sin correspondencia=1
+
+Conciliación:
+  40 recibidos - 2 duplicados = 38 conservados = 27 utilizables + 11 en revisión
+
+Archivo para la Actividad Autónoma 6:
+  C:\Users\RubenC\Documents\Actividad_Autonoma_5_Macrodatos\resultados\datos_preparados_aa5.csv  (filtrar requiere_revision = false para el análisis)

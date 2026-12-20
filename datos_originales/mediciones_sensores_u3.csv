@@ -1,0 +1,41 @@
+id_registro,id_sensor,codigo_ubicacion,fecha_medicion,temperatura,humedad,unidad_temperatura,estado_sensor
+1,sensor_01,LAB01,2026-08-01 08:00:00,22.5,54,C,activo
+2, SENSOR_01 ,LAB01,2026/08/01 09:00:00,23.0,55,C,Activo
+3,Sensor_02,BOD01,01-08-2026 08:00:00,27.4,62,C,ACTIVO
+4,sensor_02,BOD01,2026-08-01 09:00:00,28.1,63,C,activo
+5,sensor_03,PLA01,2026-08-01 08:00:00,39.2,48,C,activo
+6,sensor_03,PLA01,2026-08-01 09:00:00,40.8,47,C,activo
+7,sensor_04,AUL01,2026-08-01 08:00:00,21.9,57,C,activo
+8,sensor_04,AUL01,2026-08-01 09:00:00,,58,C,activo
+9,sensor_05,EXT01,2026-08-01 08:00:00,77.0,50,F,activo
+10,sensor_05,EXT01,2026-08-01 09:00:00,79.7,51,F,activo
+10,sensor_05,EXT01,2026-08-01 09:00:00,79.7,51,F,activo
+12,,LAB01,2026-08-01 10:00:00,24.1,56,C,activo
+13,sensor_01,lab01,2026-08-01 11:00:00,24.5,57,C,activo
+14,sensor_02, BOD01 ,2026-08-01 10:00:00,29.2,64,C,activo
+15,sensor_03,PLA01,2026-08-01 10:00:00,120.0,46,C,activo
+16,sensor_04,AUL01,2026-08-01 10:00:00,-35.0,52,C,activo
+17,sensor_05,EXT01,2026-08-01 10:00:00,81.5,49,F,activo
+18,sensor_01,LAB01,2026-08-01 12:00:00,25.1,,C,activo
+19,sensor_02,BOD01,2026-08-01 11:00:00,30.0,108,C,activo
+20,sensor_03,XXX99,2026-08-01 11:00:00,41.4,45,C,activo
+21,sensor_04,AUL01,2026-08-01 11:00:00,22.4,59,C,inactivo
+22,sensor_05,EXT01,2026-08-01 11:00:00,error,48,C,activo
+21,sensor_04,AUL01,2026-08-01 11:00:00,22.4,59,C,inactivo
+24,Sensor_01,LAB01,2026-13-01 15:00:00,26.0,58,C,activo
+25,SENSOR_02,BOD01,2026-08-02 08:00:00,28.8,61,C,activo
+26,sensor_03,PLA01,2026-08-02 08:00:00,42.2,44,C,activo
+27,sensor_04,AUL01,2026-08-02 08:00:00,23.1,60,C,activo
+28,sensor_05,EXT01,2026-08-02 08:00:00,80.6,47,F,activo
+29,sensor_01,LAB01,2026-08-02 09:00:00,24.8,56,C,activo
+30,sensor_02,BOD01,2026-08-02 09:00:00,29.4,60,C,activo
+31,sensor_03,PLA01,2026-08-02 09:00:00,43.0,43,C,activo
+32,sensor_04,AUL01,2026-08-02 09:00:00,22.8,58,C,activo
+33,sensor_05,EXT01,2026-08-02 09:00:00,82.4,46,F,activo
+34,sensor_01,LAB01,2026-08-02 10:00:00,25.3,55,C,mantenimiento
+35,sensor_02,BOD01,2026-08-02 10:00:00,29.9,59,C,activo
+36,sensor_03,PLA01,2026-08-02 10:00:00,44.5,42,C,activo
+37,sensor_04,AUL01,2026-08-02 10:00:00,23.7,57,C,activo
+38,sensor_05,EXT01,2026-08-02 10:00:00,78.8,50,F,activo
+39,sensor_01,LAB01,2026-08-02 11:00:00,25.0,54,C,activo
+40,sensor_02,BOD01,2026-08-02 11:00:00,30.4,58,C,activo

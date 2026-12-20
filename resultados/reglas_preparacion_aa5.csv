@@ -1,0 +1,13 @@
+problema,regla,operacion_pyspark,justificacion
+Duplicados exactos (ids 10 y 21),Conservar una sola aparición de cada registro idéntico,dropDuplicates(),Una copia idéntica no aporta información y duplicaría la medición en los indicadores
+Ids repetidos no idénticos,Marcar para revisión (no se eliminan),groupBy('id_registro').count(),Dos versiones distintas del mismo id no permiten saber cuál es la correcta; en este dataset no existen
+"Mayúsculas y espacios en id_sensor, código, estado y unidad","id_sensor y estado en minúsculas, código y unidad en mayúsculas, sin espacios laterales","trim(), lower(), upper()",Es un cambio de formato sin pérdida de información; evita que 'SENSOR_01' y 'sensor_01' cuenten como sensores distintos
+Fechas en formatos distintos,"Convertir a timestamp probando tres formatos; si ninguno es válido, dejar nulo y marcar para revisión",try_to_timestamp() + coalesce(),Un formato reconocible se corrige con seguridad; una fecha inexistente (mes 13) no se adivina
+Temperatura en Fahrenheit,"°C = (°F - 32) x 5/9, redondeado a 2 decimales; se conserva el valor original","when(unidad == 'F', ...)",Las unidades deben ser comparables; la fórmula es exacta y reversible
+Temperatura ausente o no numérica,No imputar; dejar nulo y marcar para revisión,isNull() + _registro_corrupto,Con una sola medición por sensor y hora no hay evidencia para estimar el valor; inventarlo sesgaría los promedios
+Humedad ausente,No imputar; marcar para revisión,isNull(),Mismo criterio que la temperatura
+Humedad fuera de 0-100 %,Conservar el valor original y marcar para revisión,when(humedad < 0 | humedad > 100),"Es físicamente imposible, pero no se sabe cuál era el valor real"
+Temperatura fuera del rango de su ubicación,Conservar el valor y marcar para revisión,comparación con temperatura_min_c / temperatura_max_c,Puede ser falla del sensor o una condición real; solo una revisión humana lo decide
+id_sensor ausente,No asignar un sensor; marcar para revisión,isNull(),"Aunque la ubicación sugiera un sensor, no hay evidencia suficiente para atribuirlo"
+Código de ubicación sin correspondencia (XXX99),Conservar el registro y marcar para revisión,left join + isNull sobre el catálogo,No se corrige un código desconocido; se evita perder la medición
+Sensor inactivo o en mantenimiento,Conservar y marcar para revisión,estado_sensor != 'activo',Una lectura de un sensor fuera de servicio puede no ser confiable

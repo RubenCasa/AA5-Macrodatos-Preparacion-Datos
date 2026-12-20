@@ -1,0 +1,6 @@
+codigo_ubicacion,nombre_ubicacion,tipo_espacio,ciudad,temperatura_min_c,temperatura_max_c
+LAB01,Laboratorio de análisis,interior,Riobamba,18,30
+BOD01,Bodega principal,interior,Riobamba,15,32
+PLA01,Planta de producción,industrial,Riobamba,18,45
+AUL01,Aula tecnológica,interior,Riobamba,18,28
+EXT01,Estación exterior,exterior,Riobamba,5,35

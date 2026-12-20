@@ -1,0 +1,4 @@
+control,cantidad_antes,cantidad_despues,diferencia,interpretacion
+Registros del dataset preparado,38,38,0,Sin pérdidas ni duplicaciones: el left join conserva todas las mediciones
+Registros integrados (con ubicación),38,37,-1,Un registro (XXX99) no encontró ubicación; el resto quedó enriquecido con nombre y tipo
+Registros sin correspondencia,3,1,-2,"Con la clave cruda fallaban 3 (lab01, ' BOD01 ' y XXX99); estandarizar corrigió 2 y queda XXX99"

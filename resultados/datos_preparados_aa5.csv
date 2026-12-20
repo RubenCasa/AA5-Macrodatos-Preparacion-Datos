@@ -1,0 +1,39 @@
+id_registro,id_sensor,codigo_ubicacion,nombre_ubicacion,tipo_espacio,ciudad,fecha_medicion,temperatura_c,humedad,estado_sensor,temperatura_min_c,temperatura_max_c,temperatura_original,unidad_original,requiere_revision,motivo_revision
+1,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-01 08:00:00,22.5,54,activo,18,30,22.5,C,false,
+2,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-01 09:00:00,23.0,55,activo,18,30,23.0,C,false,
+3,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-01 08:00:00,27.4,62,activo,15,32,27.4,C,false,
+4,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-01 09:00:00,28.1,63,activo,15,32,28.1,C,false,
+5,sensor_03,PLA01,Planta de producción,industrial,Riobamba,2026-08-01 08:00:00,39.2,48,activo,18,45,39.2,C,false,
+6,sensor_03,PLA01,Planta de producción,industrial,Riobamba,2026-08-01 09:00:00,40.8,47,activo,18,45,40.8,C,false,
+7,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-01 08:00:00,21.9,57,activo,18,28,21.9,C,false,
+8,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-01 09:00:00,,58,activo,18,28,,C,true,temperatura ausente
+9,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-01 08:00:00,25.0,50,activo,5,35,77.0,F,false,
+10,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-01 09:00:00,26.5,51,activo,5,35,79.7,F,false,
+12,,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-01 10:00:00,24.1,56,activo,18,30,24.1,C,true,id_sensor ausente
+13,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-01 11:00:00,24.5,57,activo,18,30,24.5,C,false,
+14,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-01 10:00:00,29.2,64,activo,15,32,29.2,C,false,
+15,sensor_03,PLA01,Planta de producción,industrial,Riobamba,2026-08-01 10:00:00,120.0,46,activo,18,45,120.0,C,true,temperatura fuera del rango de la ubicación
+16,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-01 10:00:00,-35.0,52,activo,18,28,-35.0,C,true,temperatura fuera del rango de la ubicación
+17,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-01 10:00:00,27.5,49,activo,5,35,81.5,F,false,
+18,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-01 12:00:00,25.1,,activo,18,30,25.1,C,true,humedad ausente
+19,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-01 11:00:00,30.0,108,activo,15,32,30.0,C,true,humedad fuera de 0-100 %
+20,sensor_03,XXX99,,,,2026-08-01 11:00:00,41.4,45,activo,,,41.4,C,true,código de ubicación sin correspondencia en el catálogo
+21,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-01 11:00:00,22.4,59,inactivo,18,28,22.4,C,true,sensor inactivo
+22,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-01 11:00:00,,48,activo,5,35,,C,true,temperatura no numérica
+24,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,,26.0,58,activo,18,30,26.0,C,true,fecha inválida
+25,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-02 08:00:00,28.8,61,activo,15,32,28.8,C,false,
+26,sensor_03,PLA01,Planta de producción,industrial,Riobamba,2026-08-02 08:00:00,42.2,44,activo,18,45,42.2,C,false,
+27,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-02 08:00:00,23.1,60,activo,18,28,23.1,C,false,
+28,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-02 08:00:00,27.0,47,activo,5,35,80.6,F,false,
+29,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-02 09:00:00,24.8,56,activo,18,30,24.8,C,false,
+30,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-02 09:00:00,29.4,60,activo,15,32,29.4,C,false,
+31,sensor_03,PLA01,Planta de producción,industrial,Riobamba,2026-08-02 09:00:00,43.0,43,activo,18,45,43.0,C,false,
+32,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-02 09:00:00,22.8,58,activo,18,28,22.8,C,false,
+33,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-02 09:00:00,28.0,46,activo,5,35,82.4,F,false,
+34,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-02 10:00:00,25.3,55,mantenimiento,18,30,25.3,C,true,sensor mantenimiento
+35,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-02 10:00:00,29.9,59,activo,15,32,29.9,C,false,
+36,sensor_03,PLA01,Planta de producción,industrial,Riobamba,2026-08-02 10:00:00,44.5,42,activo,18,45,44.5,C,false,
+37,sensor_04,AUL01,Aula tecnológica,interior,Riobamba,2026-08-02 10:00:00,23.7,57,activo,18,28,23.7,C,false,
+38,sensor_05,EXT01,Estación exterior,exterior,Riobamba,2026-08-02 10:00:00,26.0,50,activo,5,35,78.8,F,false,
+39,sensor_01,LAB01,Laboratorio de análisis,interior,Riobamba,2026-08-02 11:00:00,25.0,54,activo,18,30,25.0,C,false,
+40,sensor_02,BOD01,Bodega principal,interior,Riobamba,2026-08-02 11:00:00,30.4,58,activo,15,32,30.4,C,false,

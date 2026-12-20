@@ -1,0 +1,5 @@
+dimension,regla_evaluada,cumplen_inicial,evaluados_inicial,resultado_inicial_pct,cumplen_final,evaluados_final,resultado_final_pct,variacion_pp
+Completitud,"id_sensor, temperatura y humedad no nulos",36,40,90.0,34,38,89.47,-0.53
+Validez,"temperatura en rango de la ubicación, humedad 0-100, fecha válida, ubicación en catálogo",21,40,52.5,30,38,78.95,26.45
+Unicidad,id_registro aparece una sola vez,36,40,90.0,38,38,100.0,10.0
+Consistencia,"formatos uniformes de sensor, código, estado, fecha y unidad (°C)",27,40,67.5,38,38,100.0,32.5
